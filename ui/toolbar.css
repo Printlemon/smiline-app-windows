@@ -1,0 +1,45 @@
+:root {
+    --bar: #145d97;
+    --bar-2: #1b75bc;
+    --text: #ffffff;
+    --muted: rgba(255, 255, 255, .75);
+    --btn: rgba(255, 255, 255, .10);
+    --btn-hover: rgba(255, 255, 255, .18);
+    --btn-active: rgba(255, 255, 255, .26);
+    --btn-border: rgba(255, 255, 255, .22);
+    --ok: #2f9e6b;
+}
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bar); }
+body {
+    display: flex; align-items: center; gap: 8px;
+    padding: 0 14px;
+    box-sizing: border-box;
+    background: linear-gradient(180deg, var(--bar) 0%, #13568c 100%);
+    color: var(--text);
+    font: 13px "Segoe UI", system-ui, sans-serif;
+    -webkit-user-select: none; user-select: none;
+}
+.brand { display: flex; align-items: center; gap: 8px; margin-right: 6px; white-space: nowrap; }
+.brand img { width: 24px; height: 24px; }
+.brand b { font-weight: 700; letter-spacing: 1.6px; font-size: 13.5px; }
+.brand span { color: var(--muted); font-weight: 400; letter-spacing: .3px; }
+.sep { width: 1px; height: 22px; background: rgba(255, 255, 255, .2); margin: 0 4px; }
+button {
+    display: inline-flex; align-items: center; gap: 7px;
+    height: 30px; padding: 0 13px;
+    font: 600 13px "Segoe UI", system-ui, sans-serif; color: var(--text);
+    background: var(--btn); border: 1px solid var(--btn-border); border-radius: 8px;
+    cursor: pointer; transition: background .15s ease, transform .05s ease;
+}
+button.icon { padding: 0; width: 30px; justify-content: center; }
+button:hover { background: var(--btn-hover); }
+button:active, button.open { background: var(--btn-active); transform: translateY(1px); }
+button:focus-visible { outline: 2px solid #9cc8ee; outline-offset: 2px; }
+button svg { width: 15px; height: 15px; flex: none; }
+button svg.caret { width: 12px; height: 12px; opacity: .8; }
+.loading #reload svg { animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+#update { display: none; background: var(--ok); border-color: rgba(255, 255, 255, .25); }
+#update:hover { background: #36b179; }
+.has-update #update { display: inline-flex; }
+.spacer { flex: 1; }

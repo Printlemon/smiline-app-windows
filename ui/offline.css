@@ -1,0 +1,12 @@
+html, body { margin: 0; height: 100%; background: #f4f9fd; font-family: "Segoe UI", system-ui, sans-serif; color: #1c2b44; }
+body { display: flex; align-items: center; justify-content: center; padding: 16px; box-sizing: border-box; }
+.card { background: #fff; border: 1px solid #e1e9f2; border-radius: 16px; padding: 40px 44px; max-width: 460px; text-align: center; box-shadow: 0 10px 30px rgba(20, 93, 151, .08); }
+img { width: 64px; height: 64px; margin-bottom: 12px; }
+h1 { font-size: 21px; margin: 0 0 10px; color: #145d97; }
+p { margin: 0 0 10px; line-height: 1.5; color: #4a5a72; }
+.status { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: #5b6b82; margin: 12px 0 22px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: #e0a13a; animation: pulse 1.4s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .3; } }
+button { font: inherit; font-weight: 600; background: #1b75bc; color: #fff; border: 0; border-radius: 10px; padding: 11px 26px; cursor: pointer; }
+button:hover { background: #145d97; }
+button:focus-visible { outline: 3px solid #9cc8ee; outline-offset: 2px; }

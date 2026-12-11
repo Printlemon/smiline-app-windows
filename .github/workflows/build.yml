@@ -1,0 +1,115 @@
+name: Build Windows app
+
+# Every push builds the installer (download it from the run's "Artifacts").
+# A push to main with a new version in package.json (or a v* tag) also
+# publishes a GitHub Release with the installer and latest.json, which
+# installed apps download as their automatic update.
+
+on:
+  push:
+    branches: ["**"]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Install
+        run: npm ci
+
+      - name: Make sure the tag matches package.json
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        run: |
+          version="v$(node -p "require('./package.json').version")"
+          if [ "$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match package.json version $version"
+            exit 1
+          fi
+
+      - name: Test
+        run: cargo test --manifest-path src-tauri/Cargo.toml --lib
+
+      - name: Build installer
+        run: npx tauri build
+
+      - name: Prepare release files
+        shell: bash
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          src="src-tauri/target/release/bundle/nsis/Smiline Lab_${version}_x64-setup.exe"
+          [ -f "$src" ] || { echo "::error::Missing $src"; ls -R src-tauri/target/release/bundle; exit 1; }
+          mkdir -p dist
+          exe="Smiline-Lab-Setup-$version.exe"
+          cp "$src" "dist/$exe"
+          sha="$(sha256sum "dist/$exe" | cut -d' ' -f1)"
+          url="https://github.com/$GITHUB_REPOSITORY/releases/download/v$version/$exe"
+          printf '{\n  "version": "%s",\n  "file": "%s",\n  "sha256": "%s",\n  "url": "%s"\n}\n' "$version" "$exe" "$sha" "$url" > dist/latest.json
+          cat dist/latest.json
+          size="$(du -h "dist/$exe" | cut -f1)"
+          app="$(du -h "src-tauri/target/release/Smiline Lab.exe" | cut -f1)"
+          echo "### Smiline Lab $version" >> "$GITHUB_STEP_SUMMARY"
+          echo "Installer **$exe**: $size (app after install: $app)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload installer to this run
+        uses: actions/upload-artifact@v4
+        with:
+          name: Smiline-Lab-Setup
+          path: |
+            dist/*.exe
+            dist/latest.json
+          retention-days: 14
+
+      # Publishes when this version has no release yet, or when its release
+      # is missing the installer (for example after a failed upload).
+      - name: Publish release
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          tag="v$version"
+          files=("dist/Smiline-Lab-Setup-$version.exe" "dist/latest.json")
+
+          if ! gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Creating release $tag"
+            gh release create "$tag" "${files[@]}" \
+              --repo "$GITHUB_REPOSITORY" \
+              --target "$GITHUB_SHA" \
+              --title "Smiline Lab $version" \
+              --notes "Download **Smiline-Lab-Setup-$version.exe** below and run it. Installed apps update to this version automatically." \
+              --latest
+          else
+            exes="$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets -q '[.assets[].name | select(endswith(".exe"))] | length')"
+            if [ "$exes" = "0" ]; then
+              echo "Release $tag has no installer: uploading it"
+              gh release upload "$tag" "${files[@]}" --repo "$GITHUB_REPOSITORY" --clobber
+              gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --draft=false --latest --title "Smiline Lab $version"
+            else
+              echo "$tag is already released: nothing to publish."
+            fi
+          fi

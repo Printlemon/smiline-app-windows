@@ -1,0 +1,16 @@
+{
+  "name": "smiline-lab",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Smiline lab dashboard for Windows (Tauri, small installer)",
+  "license": "UNLICENSED",
+  "scripts": {
+    "tauri": "tauri",
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "icons": "tauri icon src-tauri/icons/source.png -o src-tauri/icons"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.13.0"
+  }
+}
