@@ -1,16 +1,76 @@
 {
   "name": "smiline-lab",
-  "private": true,
-  "version": "1.0.0",
-  "description": "Smiline lab dashboard for Windows (Tauri, small installer)",
+  "productName": "Smiline Lab",
+  "version": "2.0.0",
+  "description": "Smiline lab dashboard for Windows",
+  "main": "src/main.js",
+  "author": "Smiline Aligners",
   "license": "UNLICENSED",
+  "private": true,
+  "repository": "github:Printlemon/smiline-app-windows",
   "scripts": {
-    "tauri": "tauri",
-    "dev": "tauri dev",
-    "build": "tauri build",
-    "icons": "tauri icon src-tauri/icons/source.png -o src-tauri/icons"
+    "start": "electron .",
+    "check": "node scripts/check.js",
+    "dist": "electron-builder --win --x64 --publish never",
+    "release": "electron-builder --win --x64 --publish always"
+  },
+  "dependencies": {
+    "electron-log": "5.4.4",
+    "electron-updater": "6.8.11"
   },
   "devDependencies": {
-    "@tauri-apps/cli": "2.13.0"
+    "electron": "45.5.0",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "me.smiline.lab",
+    "productName": "Smiline Lab",
+    "copyright": "Copyright \u00a9 Smiline Aligners",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "artifactName": "Smiline-Lab-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": "always",
+      "createStartMenuShortcut": true,
+      "shortcutName": "Smiline Lab",
+      "runAfterFinish": true,
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "uninstallDisplayName": "Smiline Lab",
+      "deleteAppDataOnUninstall": false
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "Printlemon",
+        "repo": "smiline-app-windows",
+        "releaseType": "release"
+      }
+    ],
+    "electronLanguages": [
+      "en-US"
+    ],
+    "compression": "maximum"
   }
 }

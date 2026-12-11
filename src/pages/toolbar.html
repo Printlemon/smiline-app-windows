@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Smiline Lab</title>
+<style>
+    :root {
+        --bar: #145d97;
+        --bar-2: #11507f;
+        --text: #ffffff;
+        --muted: rgba(255, 255, 255, .72);
+        --btn: rgba(255, 255, 255, .10);
+        --btn-hover: rgba(255, 255, 255, .18);
+        --btn-active: rgba(255, 255, 255, .26);
+        --btn-border: rgba(255, 255, 255, .20);
+        --ok: #2f9e6b;
+    }
+    html, body { margin: 0; height: 46px; overflow: hidden; background: var(--bar); }
+    body {
+        display: flex; align-items: center; gap: 10px;
+        padding: 0 150px 0 14px; /* room for Windows' own minimize / maximize / close */
+        box-sizing: border-box;
+        background: linear-gradient(180deg, var(--bar) 0%, var(--bar-2) 100%);
+        color: var(--text);
+        font: 13px "Segoe UI", system-ui, sans-serif;
+        -webkit-user-select: none; user-select: none;
+        -webkit-app-region: drag; /* drag the window by the bar */
+    }
+    .brand { display: flex; align-items: center; gap: 9px; margin-right: 8px; white-space: nowrap; }
+    .brand img { width: 24px; height: 24px; border-radius: 6px; }
+    .brand b { font-weight: 700; letter-spacing: 1.4px; font-size: 13.5px; }
+    .brand span { color: var(--muted); font-weight: 400; letter-spacing: .3px; }
+    .sep { width: 1px; height: 22px; background: rgba(255, 255, 255, .18); margin: 0 4px; }
+    button {
+        -webkit-app-region: no-drag;
+        display: inline-flex; align-items: center; gap: 7px;
+        height: 30px; padding: 0 14px;
+        font: 600 13px "Segoe UI", system-ui, sans-serif; color: var(--text);
+        background: var(--btn); border: 1px solid var(--btn-border); border-radius: 8px;
+        cursor: pointer; transition: background .15s ease, transform .05s ease;
+    }
+    button:hover { background: var(--btn-hover); }
+    button:active, button.open { background: var(--btn-active); transform: translateY(1px); }
+    button:focus-visible { outline: 2px solid #9cc3ff; outline-offset: 2px; }
+    button svg { width: 15px; height: 15px; flex: none; }
+    .loading #reload svg { animation: spin .8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    #update { display: none; background: var(--ok); border-color: rgba(255, 255, 255, .25); }
+    #update:hover { background: #36b179; }
+    .has-update #update { display: inline-flex; }
+    .spacer { flex: 1; }
+</style>
+</head>
+<body>
+    <div class="brand"><img src="../assets/icon.png" alt=""><b>SMILINE</b><span>Lab</span></div>
+    <div class="sep"></div>
+
+    <button id="reload" type="button" title="Reload (F5)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 4v5h-5"/>
+        </svg>
+        Reload
+    </button>
+
+    <button id="settings" type="button" title="Settings" aria-haspopup="menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1.1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1z"/>
+        </svg>
+        Settings
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:12px;height:12px;opacity:.8">
+            <path d="M6 9l6 6 6-6"/>
+        </svg>
+    </button>
+
+    <button id="update" type="button" title="Install the new version">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/>
+        </svg>
+        <span id="updateText">Update ready · Restart</span>
+    </button>
+
+    <div class="spacer"></div>
+
+<script>
+    var api = window.smiline;
+    var settingsBtn = document.getElementById("settings");
+
+    document.getElementById("reload").addEventListener("click", function () { api.reload(); });
+    document.getElementById("update").addEventListener("click", function () { api.installUpdate(); });
+    settingsBtn.addEventListener("click", function () {
+        var r = settingsBtn.getBoundingClientRect();
+        settingsBtn.classList.add("open");
+        api.openSettings({ x: r.left, y: r.bottom + 4 }).then(function () { settingsBtn.classList.remove("open"); });
+    });
+    document.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+
+    api.onState(function (s) {
+        document.body.classList.toggle("loading", !!s.loading);
+        document.body.classList.toggle("has-update", !!s.updateVersion);
+        if (s.updateVersion) document.getElementById("updateText").textContent = "Update " + s.updateVersion + " ready · Restart";
+    });
+</script>
+</body>
+</html>

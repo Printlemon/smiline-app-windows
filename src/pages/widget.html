@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Smiline widget</title>
+<style>
+    :root {
+        --card: #ffffff; --text: #1c2b44; --muted: #6b7a90; --line: #e7ecf3;
+        --brand: #145d97; --brand-2: #11507f; --accent: #1b75bc; --soft: #eef3fa;
+        --ok: #2f9e6b; --warn: #d98a1c; --shadow: rgba(16, 37, 70, .22);
+    }
+    .dark {
+        --card: #1f2632; --text: #e8edf5; --muted: #9aa8bc; --line: #2f3a4b;
+        --soft: #273142; --shadow: rgba(0, 0, 0, .45);
+    }
+    html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+    body { padding: 6px; box-sizing: border-box; font: 13px "Segoe UI", system-ui, sans-serif; color: var(--text); -webkit-user-select: none; user-select: none; }
+    .card { height: 100%; display: flex; flex-direction: column; background: var(--card); border-radius: 14px; box-shadow: 0 4px 16px var(--shadow); overflow: hidden; border: 1px solid rgba(255,255,255,.06); }
+    header {
+        display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 6px 0 12px; flex: none;
+        background: linear-gradient(180deg, var(--brand), var(--brand-2)); color: #fff;
+        -webkit-app-region: drag; cursor: grab;
+    }
+    header img { width: 16px; height: 16px; border-radius: 4px; }
+    header h1 { flex: 1; margin: 0; font-size: 12.5px; font-weight: 600; letter-spacing: .2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    header .stale { font-size: 11px; opacity: .8; }
+    .icon-btn { -webkit-app-region: no-drag; width: 24px; height: 24px; border: 0; border-radius: 6px; background: transparent; color: rgba(255,255,255,.85); cursor: pointer; display: grid; place-items: center; }
+    .icon-btn:hover { background: rgba(255,255,255,.16); color: #fff; }
+    .icon-btn svg { width: 14px; height: 14px; }
+    main { flex: 1; overflow-y: auto; padding: 10px 12px; }
+    main::-webkit-scrollbar { width: 6px; } main::-webkit-scrollbar-thumb { background: var(--line); border-radius: 3px; }
+    .message { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 8px; color: var(--muted); }
+    .link { color: var(--accent); background: none; border: 0; font: inherit; font-weight: 600; cursor: pointer; padding: 0; }
+    .link:hover { text-decoration: underline; }
+    .clickable { cursor: pointer; }
+
+    /* next visit */
+    .next { display: flex; flex-direction: column; justify-content: center; height: 100%; gap: 2px; }
+    .next .when { font-size: 12px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: .6px; }
+    .next .when.now { color: var(--ok); }
+    .next .name { font-size: 18px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .next .meta { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* summary */
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; height: 100%; align-content: center; }
+    .stat { background: var(--soft); border-radius: 10px; padding: 9px 8px; text-align: center; }
+    .stat strong { display: block; font-size: 20px; font-weight: 700; color: var(--brand); }
+    .dark .stat strong { color: #9cc3ff; }
+    .stat span { font-size: 11px; color: var(--muted); }
+    .stats.two { grid-template-columns: repeat(2, 1fr); }
+
+    /* appointments */
+    ul { list-style: none; margin: 0; padding: 0; }
+    .appt { display: flex; gap: 10px; padding: 7px 8px; border-radius: 9px; align-items: flex-start; }
+    .appt:hover { background: var(--soft); }
+    .appt + .appt { margin-top: 2px; }
+    .appt time { flex: none; width: 44px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--brand); padding-top: 1px; }
+    .dark .appt time { color: #9cc3ff; }
+    .appt .who { min-width: 0; flex: 1; }
+    .appt .who b { display: block; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .appt .who small { color: var(--muted); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .appt.done { opacity: .55; } .appt.done b { text-decoration: line-through; }
+    .appt.next-up { background: var(--soft); box-shadow: inset 3px 0 0 var(--accent); }
+    .pill { flex: none; font-size: 10.5px; font-weight: 700; border-radius: 20px; padding: 2px 7px; align-self: center; }
+    .pill.now { background: rgba(47,158,107,.14); color: var(--ok); }
+    .pill.next { background: rgba(47,111,209,.12); color: var(--accent); }
+    .pill.done { background: var(--soft); color: var(--muted); }
+
+    /* to-dos */
+    .todo { display: flex; align-items: center; gap: 9px; padding: 6px 4px; border-radius: 8px; }
+    .todo:hover { background: var(--soft); }
+    .todo input { width: 16px; height: 16px; accent-color: var(--brand); flex: none; cursor: pointer; margin: 0; }
+    .todo span { flex: 1; min-width: 0; word-break: break-word; -webkit-user-select: text; user-select: text; }
+    .todo.done span { text-decoration: line-through; color: var(--muted); }
+    form { display: flex; gap: 6px; padding: 8px 12px 10px; border-top: 1px solid var(--line); flex: none; }
+    form input { flex: 1; min-width: 0; height: 30px; border: 1px solid var(--line); border-radius: 8px; padding: 0 9px; font: inherit; background: var(--card); color: var(--text); -webkit-user-select: text; user-select: text; }
+    form input:focus { outline: 2px solid rgba(47,111,209,.35); border-color: var(--accent); }
+    form button { height: 30px; padding: 0 12px; border: 0; border-radius: 8px; background: var(--brand); color: #fff; font: 600 12.5px "Segoe UI", system-ui, sans-serif; cursor: pointer; }
+    form button:hover { background: #1b75bc; }
+    .error { color: #c0392b; font-size: 12px; padding: 0 12px 6px; }
+    [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="card">
+    <header>
+        <img src="../assets/icon.png" alt="">
+        <h1 id="title"></h1>
+        <span class="stale" id="stale" hidden>offline</span>
+        <button class="icon-btn" id="refresh" title="Refresh" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 4v5h-5"/></svg>
+        </button>
+        <button class="icon-btn" id="hide" title="Hide this widget (turn it back on in Settings → Widgets)" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+    </header>
+    <main id="main"></main>
+    <div class="error" id="error" hidden></div>
+    <form id="todoForm" hidden>
+        <input id="todoInput" maxlength="160" placeholder="Add a task…" autocomplete="off">
+        <button type="submit">Add</button>
+    </form>
+</div>
+<script>
+    var params = new URLSearchParams(location.search);
+    var type = params.get("type");
+    var api = window.widget;
+    var main = document.getElementById("main");
+    var last = null;
+
+    document.getElementById("title").textContent = params.get("title") || "Smiline";
+    document.title = (params.get("title") || "Widget") + " - Smiline Lab";
+    document.getElementById("refresh").addEventListener("click", function () { api.refresh(); });
+    document.getElementById("hide").addEventListener("click", function () { api.hide(type); });
+    document.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+
+    function el(tag, cls, text) {
+        var n = document.createElement(tag);
+        if (cls) n.className = cls;
+        if (text !== undefined && text !== null) n.textContent = text;
+        return n;
+    }
+    function time(iso) { var m = String(iso || "").match(/T(\d{2}):(\d{2})/); return m ? m[1] + ":" + m[2] : ""; }
+    function toDate(iso) { return new Date(String(iso).replace(" ", "T")); }
+    function money(n) { return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(n || 0); }
+    function minutesUntil(iso) { return Math.round((toDate(iso) - Date.now()) / 60000); }
+
+    // The visit happening now, or the next one today.
+    function findNext(list) {
+        var now = Date.now();
+        for (var i = 0; i < list.length; i++) {
+            var a = list[i];
+            if (a.done) continue;
+            if (toDate(a.end) > now) return a;
+        }
+        return null;
+    }
+
+    function message(text, action) {
+        main.replaceChildren();
+        var box = el("div", "message");
+        box.appendChild(el("div", "", text));
+        if (action) {
+            var b = el("button", "link", action.label);
+            b.type = "button";
+            b.addEventListener("click", action.run);
+            box.appendChild(b);
+        }
+        main.appendChild(box);
+    }
+
+    function renderNext(d) {
+        var a = findNext(d.appointments);
+        if (!a) return message(d.appointments.length ? "All done for today." : "No visits today.", { label: "Open calendar", run: function () { api.open("today"); } });
+        var mins = minutesUntil(a.start);
+        var box = el("div", "next clickable");
+        var when = mins <= 0 ? "Now · until " + time(a.end) : mins < 60 ? "In " + mins + " min · " + time(a.start) : "At " + time(a.start);
+        box.appendChild(el("div", "when" + (mins <= 0 ? " now" : ""), when));
+        box.appendChild(el("div", "name", a.name || "Visit"));
+        box.appendChild(el("div", "meta", [a.service, a.doctor].filter(Boolean).join(" · ")));
+        box.title = "Open in Smiline Lab";
+        box.addEventListener("click", function () { api.open("today"); });
+        main.replaceChildren(box);
+    }
+
+    function stat(value, label) {
+        var s = el("div", "stat");
+        s.appendChild(el("strong", "", value));
+        s.appendChild(el("span", "", label));
+        return s;
+    }
+
+    function renderSummary(d) {
+        var s = d.summary;
+        var grid = el("div", "stats clickable" + (s.canSeePayments ? "" : " two"));
+        grid.appendChild(stat(String(s.done), "done"));
+        grid.appendChild(stat(String(Math.max(0, s.total - s.done)), "left"));
+        if (s.canSeePayments) grid.appendChild(stat(money(s.paidToday), s.paidCount === 1 ? "1 payment" : s.paidCount + " payments"));
+        grid.title = "Open the calendar in Smiline Lab";
+        grid.addEventListener("click", function () { api.open("today"); });
+        main.replaceChildren(grid);
+    }
+
+    function renderAppointments(d) {
+        if (!d.appointments.length) return message("No visits today.", { label: "Open calendar", run: function () { api.open("today"); } });
+        var next = findNext(d.appointments);
+        var ul = el("ul");
+        d.appointments.forEach(function (a) {
+            var li = el("li", "appt clickable" + (a.done ? " done" : "") + (next && a.id === next.id ? " next-up" : ""));
+            li.appendChild(el("time", "", time(a.start)));
+            var who = el("div", "who");
+            who.appendChild(el("b", "", a.name || "Visit"));
+            who.appendChild(el("small", "", [a.service, a.doctor].filter(Boolean).join(" · ")));
+            li.appendChild(who);
+            if (a.done) li.appendChild(el("span", "pill done", "Done"));
+            else if (next && a.id === next.id) li.appendChild(el("span", minutesUntil(a.start) <= 0 ? "pill now" : "pill next", minutesUntil(a.start) <= 0 ? "Now" : "Next"));
+            li.addEventListener("click", function () { api.open("today"); });
+            ul.appendChild(li);
+        });
+        main.replaceChildren(ul);
+        var current = ul.querySelector(".next-up");
+        if (current && !renderAppointments.scrolled) { current.scrollIntoView({ block: "center" }); renderAppointments.scrolled = true; }
+    }
+
+    function showError(text) {
+        var e = document.getElementById("error");
+        e.textContent = text || "";
+        e.hidden = !text;
+    }
+
+    function renderTodos(d) {
+        document.getElementById("todoForm").hidden = false;
+        if (!d.todos.length) return message("No tasks. Add one below.");
+        var ul = el("ul");
+        d.todos.forEach(function (t) {
+            var li = el("li", "todo" + (t.done ? " done" : ""));
+            var box = el("input");
+            box.type = "checkbox";
+            box.checked = t.done;
+            box.setAttribute("aria-label", "Done: " + t.text);
+            box.addEventListener("change", function () {
+                li.classList.toggle("done", box.checked);
+                api.todo({ action: "todo_update", id: t.id, done: box.checked }).then(function (r) {
+                    showError(r && r.ok ? "" : "Could not save. Check the connection.");
+                });
+            });
+            li.appendChild(box);
+            li.appendChild(el("span", "", t.text));
+            ul.appendChild(li);
+        });
+        main.replaceChildren(ul);
+    }
+
+    document.getElementById("todoForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var input = document.getElementById("todoInput");
+        var text = input.value.trim();
+        if (!text) return;
+        input.disabled = true;
+        api.todo({ action: "todo_add", title: text }).then(function (r) {
+            input.disabled = false;
+            if (r && r.ok) { input.value = ""; showError(""); } else showError("Could not add the task. Check the connection.");
+            input.focus();
+        });
+    });
+
+    function render(d) {
+        last = d;
+        document.documentElement.classList.toggle("dark", !!d.dark);
+        document.getElementById("stale").hidden = !d.stale;
+        if (d.status === "loading") return message("Loading…");
+        if (d.status === "loggedOut") return message("Sign in to the lab dashboard in Smiline Lab to see this.", { label: "Open the app", run: function () { api.open(""); } });
+        if (d.status === "offline") return message("No connection to the Smiline server.", { label: "Try again", run: function () { api.refresh(); } });
+        if (type === "next") renderNext(d);
+        else if (type === "summary") renderSummary(d);
+        else if (type === "appointments") renderAppointments(d);
+        else if (type === "todos") renderTodos(d);
+    }
+
+    api.onData(render);
+    message("Loading…");
+    // Keep "in 12 min" and "Now" current between data refreshes.
+    setInterval(function () { if (last && last.status === "ok" && (type === "next" || type === "appointments")) render(last); }, 30000);
+</script>
+</body>
+</html>
