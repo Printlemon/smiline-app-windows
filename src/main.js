@@ -519,20 +519,72 @@ const childWindowOptions = {
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: true }
 };
 
+// ------------------------------------------------------------ Google sign-in
+// "Continue with Google" on the sign-in page opens Google's window as a
+// pop-up. It has to stay inside the app, so the sign-in comes back to the
+// dashboard, and Google has to see a normal Chrome browser: Google refuses
+// to sign in from apps that call themselves Electron ("This browser or app
+// may not be secure").
+
+const googlePopups = new WeakSet();
+const GOOGLE_UA = `Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${process.versions.chrome} Safari/537.36`;
+
+function isGoogleSignInUrl(url) {
+    try {
+        const u = new URL(url);
+        return u.protocol === "https:" && u.hostname === "accounts.google.com";
+    } catch (e) {
+        return false;
+    }
+}
+
+// Pages Google's sign-in window may move between (account chooser, 2-step
+// check, consent screen).
+function isGoogleUrl(url) {
+    try {
+        const u = new URL(url);
+        const h = u.hostname;
+        return u.protocol === "https:" && (h === "google.com" || h.endsWith(".google.com") ||
+            h === "accounts.youtube.com" || h.endsWith(".gstatic.com"));
+    } catch (e) {
+        return false;
+    }
+}
+
+const googleWindowOptions = {
+    ...childWindowOptions,
+    width: 500,
+    height: 680,
+    title: "Sign in with Google",
+    webPreferences: { ...childWindowOptions.webPreferences, spellcheck: false }
+};
+
 app.on("web-contents-created", (event, contents) => {
     contents.setWindowOpenHandler(({ url }) => {
         // Blank pop-ups are used by the dashboard to print estimates.
         if (url === "about:blank" || url === "" || isAllowedUrl(url)) {
             return { action: "allow", overrideBrowserWindowOptions: childWindowOptions };
         }
+        // Google's sign-in window, opened by a Smiline page.
+        if (isGoogleSignInUrl(url) && isAllowedUrl(contents.getURL())) {
+            return { action: "allow", overrideBrowserWindowOptions: googleWindowOptions };
+        }
         openExternal(url);
         return { action: "deny" };
+    });
+
+    contents.on("did-create-window", (win, details) => {
+        if (!isGoogleSignInUrl(details.url)) return;
+        googlePopups.add(win.webContents);
+        win.webContents.setUserAgent(GOOGLE_UA);
+        win.setMenuBarVisibility(false);
     });
 
     contents.on("will-navigate", (e, url) => {
         // Dashboard pages (including "Try again" on the offline screen) stay
         // in the app; every other site opens in the normal browser.
         if (isAllowedUrl(url)) return;
+        if (googlePopups.has(contents) && isGoogleUrl(url)) return;
         e.preventDefault();
         openExternal(url);
     });
@@ -569,7 +621,19 @@ app.on("web-contents-created", (event, contents) => {
 
 function setupSession() {
     const ses = session.defaultSession;
-    app.userAgentFallback = `${app.userAgentFallback} SmilineLab/${app.getVersion()}`;
+    // A plain Chrome name (without "Electron"), so Google lets people sign
+    // in; "SmilineLab" tells the dashboard it runs in the app.
+    app.userAgentFallback = `${GOOGLE_UA} SmilineLab/${app.getVersion()}`;
+
+    // Google's pages get exactly the Chrome name, also on the first request
+    // of the sign-in window.
+    ses.webRequest.onBeforeSendHeaders(
+        { urls: ["https://accounts.google.com/*", "https://*.google.com/*", "https://accounts.youtube.com/*"] },
+        (details, callback) => {
+            details.requestHeaders["User-Agent"] = GOOGLE_UA;
+            callback({ requestHeaders: details.requestHeaders });
+        }
+    );
 
     // Only the Smiline website may use clipboard, camera (case photos)
     // and full screen. Notifications are turned off on purpose.

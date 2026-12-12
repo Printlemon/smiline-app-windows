@@ -24,6 +24,7 @@ dashboard, the app adds desktop features and updates itself.
 | **Printing** | Ctrl+P prints the current page. Receipts open in a PDF window with a print button. File → Save page as PDF. |
 | **Saved files** | Receipts go straight to `Documents\Smiline\Receipts`, and statements, case files, CSV exports and other files go to `Documents\Smiline`, without a "Save as" box. After saving, the app offers *Open / Show in folder*. You can change the folder under Settings. |
 | **Offline screen** | If the internet drops, a clear "No connection" screen appears and the app reconnects by itself when the server is reachable again. |
+| **Continue with Google** | Google's sign-in window opens inside the app (not in Chrome), so the sign-in comes straight back to the dashboard. The app presents itself to Google as a normal Chrome browser, because Google refuses sign-in from apps that name themselves Electron. No extra Client ID is needed: it uses the website's. |
 | **Safe links** | Only smiline.me opens inside the app. WhatsApp, Maps, email and other links open in the normal browser. |
 | **Splash screen and About** | Logo while the dashboard loads. Settings → About shows the version. |
 | **Dark mode** | Settings → Dark mode (Ctrl+Shift+D). Photos, logos and X-rays keep their real colours. |
