@@ -29,9 +29,9 @@ dashboard, the app adds desktop features and updates itself.
 | **Splash screen and About** | Logo while the dashboard loads. Settings → About shows the version. |
 | **Dark mode** | Settings → Dark mode (Ctrl+Shift+D). Photos, logos and X-rays keep their real colours. |
 | **Right-click menu** | Spelling suggestions, cut/copy/paste, copy link, copy or save an image. |
+| **Chat notifications** | A new chat message shows a Windows notification (with its sound), also while the app is closed to the tray; a click opens that conversation. The taskbar icon gets a red dot and the tray icon's tooltip says how many messages are unread. (Version 2.1 or later. Notifications only come while the app runs: it starts with Windows if you turn that on in Settings.) |
+| **Calls** | Voice and video calls from the chat use the PC's microphone and camera. An incoming call rings and opens a small **Incoming call** window in the corner of the screen, on top of other windows, with **Answer** and **Decline**; it closes by itself when the call is answered on another device or the caller hangs up. |
 | **Several lab PCs** | Install the app on each PC; each person signs in with their own account. |
-
-There are no pop-up notifications.
 
 ### Keyboard shortcuts
 
@@ -103,6 +103,8 @@ npm run dist                                # build the installer locally (on Wi
 | `src/main.js` | App start, main window, tray, security rules, offline handling |
 | `src/menu.js` | Settings menu and keyboard shortcuts |
 | `src/pages/toolbar.html`, `src/toolbar-preload.js` | The top bar with Reload and Settings |
+| `src/desktopAlerts.js`, `src/dashboard-preload.js` | Chat notifications, unread badge and the call window, asked for by the dashboard page (`window.smilineDesktop`: `notify`, `badge`, `call`, `onOpen` only; every message is checked to come from the Smiline site) |
+| `src/pages/call.html`, `src/call-preload.js` | The "Incoming call" window |
 | `src/updater.js` | Automatic updates (electron-updater, GitHub Releases) |
 | `src/downloads.js` | Saved-files folder, receipt printing window |
 | `src/darkmode.js` | Dark mode |
@@ -110,7 +112,7 @@ npm run dist                                # build the installer locally (on Wi
 | `src/settings.js` | Settings stored in `%APPDATA%\Smiline Lab\settings.json` |
 | `src/config.js` | Website address and timing settings |
 | `src/widgets.js`, `src/widgetData.js`, `src/widget-preload.js`, `src/pages/widget.html` | Desktop widgets and the data they load |
-| `src/pages/` | Splash, offline, top bar and widget pages |
+| `src/pages/` | Splash, offline, top bar, widget and call pages |
 | `build/` | App and installer icons |
 | `.github/workflows/build.yml` | Builds the installer; publishes releases on `v*` tags |
 

@@ -1,5 +1,6 @@
 // Bridge for the app's own top bar (pages/toolbar.html). The Smiline
-// website never gets this: it runs in a separate view without a preload.
+// website never gets this: it runs in a separate view with its own small
+// preload (dashboard-preload.js, chat notifications and calls only).
 
 const { contextBridge, ipcRenderer } = require("electron");
 

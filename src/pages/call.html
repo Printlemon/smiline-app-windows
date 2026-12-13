@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Incoming call</title>
+<style>
+    html, body { margin: 0; height: 100%; overflow: hidden; }
+    body {
+        box-sizing: border-box;
+        display: grid; grid-template-columns: 56px 1fr; grid-template-rows: 1fr auto; gap: 10px 14px;
+        padding: 16px 16px 14px;
+        background: linear-gradient(160deg, #1b75bc 0%, #0b3556 100%);
+        color: #fff;
+        font: 13px "Segoe UI", system-ui, sans-serif;
+        -webkit-user-select: none; user-select: none;
+        -webkit-app-region: drag;
+        border: 1px solid rgba(255, 255, 255, .18);
+    }
+    .avatar {
+        width: 56px; height: 56px; border-radius: 50%;
+        display: grid; place-items: center;
+        background: rgba(255, 255, 255, .16);
+        box-shadow: 0 0 0 0 rgba(255, 255, 255, .45);
+        animation: pulse 1.6s ease-out infinite;
+    }
+    .avatar img { width: 36px; height: 36px; }
+    @keyframes pulse { to { box-shadow: 0 0 0 14px rgba(255, 255, 255, 0); } }
+    .who { min-width: 0; align-self: center; }
+    .who strong { display: block; font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .who span { display: block; margin-top: 3px; color: rgba(255, 255, 255, .8); }
+    .bar { grid-column: 1 / -1; display: flex; gap: 10px; justify-content: flex-end; -webkit-app-region: no-drag; }
+    button {
+        display: inline-flex; align-items: center; gap: 7px;
+        min-width: 112px; justify-content: center;
+        padding: 8px 16px; border: 0; border-radius: 999px;
+        color: #fff; font: 600 13px "Segoe UI", system-ui, sans-serif; cursor: pointer;
+    }
+    button svg { width: 16px; height: 16px; fill: currentColor; }
+    .no { background: #e5484d; }
+    .no:hover { background: #d13d42; }
+    .ok { background: #22a559; }
+    .ok:hover { background: #1c904d; }
+    button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+</style>
+</head>
+<body>
+    <div class="avatar"><img src="../assets/mark-white.png" alt=""></div>
+    <div class="who"><strong id="title">Smiline</strong><span id="body">Incoming call</span></div>
+    <div class="bar">
+        <button class="no" id="decline" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08c-.18-.17-.29-.42-.29-.7 0-.28.11-.53.29-.71C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.67c.18.18.29.43.29.71 0 .28-.11.53-.29.71l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.11-.7-.28-.79-.74-1.69-1.36-2.67-1.85-.33-.16-.56-.5-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z"/></svg>
+            Decline
+        </button>
+        <button class="ok" id="answer" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true" id="answer-icon"><path d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56-.35-.12-.74-.03-1.01.24l-1.57 1.97c-2.83-1.35-5.48-3.9-6.89-6.83l1.95-1.66c.27-.28.35-.67.24-1.02-.37-1.11-.56-2.3-.56-3.53 0-.54-.45-.99-.99-.99H4.19C3.65 3 3 3.24 3 3.99 3 13.28 10.73 21 20.01 21c.71 0 .99-.63.99-1.18v-3.45c0-.54-.45-.99-.99-.99z"/></svg>
+            Answer
+        </button>
+    </div>
+<script>
+    const q = new URLSearchParams(location.search);
+    document.getElementById("title").textContent = q.get("title") || "Smiline";
+    document.getElementById("body").textContent = q.get("body") || "Incoming call";
+    document.title = (q.get("title") || "Smiline") + " - " + (q.get("body") || "Incoming call");
+    if (q.get("video")) {
+        document.querySelector("#answer-icon path").setAttribute("d", "M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z");
+    }
+    document.getElementById("answer").onclick = () => window.smilineCall.answer();
+    document.getElementById("decline").onclick = () => window.smilineCall.decline();
+</script>
+</body>
+</html>

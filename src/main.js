@@ -2,7 +2,7 @@
 // The app shows the live dashboard (always up to date with the website)
 // and adds desktop features around it: a top bar with Reload and
 // Settings, tray, shortcuts, printing, downloads folder, offline screen,
-// dark mode and automatic updates.
+// dark mode, chat notifications and calls, and automatic updates.
 //
 // Window layout:
 //   mainWindow            the window; its own page is the top bar (toolbar.html)
@@ -21,6 +21,7 @@ const darkmode = require("./darkmode");
 const contextMenu = require("./contextMenu");
 const appMenu = require("./menu");
 const widgets = require("./widgets");
+const desktopAlerts = require("./desktopAlerts");
 
 log.initialize();
 log.transports.file.level = "info";
@@ -259,7 +260,13 @@ function createMainWindow() {
             contextIsolation: true,
             nodeIntegration: false,
             sandbox: true,
-            spellcheck: true
+            spellcheck: true,
+            // Chat notifications, unread badge and ringing calls (desktopAlerts.js).
+            preload: path.join(__dirname, "dashboard-preload.js"),
+            // Keeps checking for messages and calls while the app is in the tray,
+            // and lets a call ring before anyone has clicked the page.
+            backgroundThrottling: false,
+            autoplayPolicy: "no-user-gesture-required"
         }
     });
     dashboardView.setBackgroundColor(dark ? "#1b1b1f" : "#ffffff");
@@ -635,8 +642,10 @@ function setupSession() {
         }
     );
 
-    // Only the Smiline website may use clipboard, camera (case photos)
-    // and full screen. Notifications are turned off on purpose.
+    // Only the Smiline website may use clipboard, camera and microphone
+    // (case photos, calls) and full screen. The website's own web
+    // notifications stay off: the app shows chat notifications itself
+    // (desktopAlerts.js), also from the tray.
     const allowed = new Set(["clipboard-read", "clipboard-sanitized-write", "fullscreen", "media"]);
     ses.setPermissionRequestHandler((wc, permission, callback, details) => {
         const origin = details && (details.requestingUrl || details.securityOrigin);
@@ -665,6 +674,17 @@ if (!app.requestSingleInstanceLock()) {
         createSplash();
         createMainWindow();
         createTray();
+        desktopAlerts.init({
+            log,
+            icon: ICON,
+            pages: PAGES,
+            getWindow: () => mainWindow,
+            dash: () => (dashboardView ? dash() : null),
+            tray: () => tray,
+            showMain,
+            isAllowedUrl,
+            markOwn: (wc) => ownUi.add(wc)
+        });
         refreshMenus();
         widgets.init({
             log,

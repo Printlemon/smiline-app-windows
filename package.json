@@ -1,7 +1,7 @@
 {
   "name": "smiline-lab",
   "productName": "Smiline Lab",
-  "version": "2.0.1",
+  "version": "2.1.0",
   "description": "Smiline lab dashboard for Windows",
   "main": "src/main.js",
   "author": "Smiline Aligners",
